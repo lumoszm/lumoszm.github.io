@@ -14,6 +14,8 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://lumoszm.github.io/">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "ATLAS", "url": "https://lumoszm.github.io/", "description": "ATLAS：转动三维地球，打开一座城市，看那里的风光、活动和文化照片，也可以建立只属于自己的旅行地图册。", "applicationCategory": "TravelApplication", "operatingSystem": "Any", "inLanguage": ["zh-CN", "en"], "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}}</script>
 <link rel="icon" type="image/png" sizes="32x32" href="icons/icon-32.png">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1411,6 +1413,27 @@ body.cityopen .hp,body.catopen .hp{opacity:0;pointer-events:none}
 }
 
 
+/* ---------- ATLAS Pro、规划行程 ---------- */
+.pro{display:flex;flex-direction:column;gap:14px}
+.pro h2{margin:0;font:700 24px/1.2 var(--f-display);letter-spacing:-.01em}
+.pro-lead{margin:0;opacity:.75;font-size:15px;line-height:1.5}
+.pro-perks{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.pro-perks li{position:relative;padding-left:26px;font-size:15px;line-height:1.45}
+.pro-perks li:before{content:"";position:absolute;left:2px;top:.32em;width:12px;height:7px;border-left:2.2px solid #BF5AF2;border-bottom:2.2px solid #BF5AF2;transform:rotate(-45deg)}
+.pro-opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pro-opt{position:relative;display:flex;flex-direction:column;gap:3px;align-items:flex-start;padding:13px 14px;border-radius:14px;border:1.5px solid rgba(128,128,140,.35);background:rgba(118,118,128,.12);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.pro-opt b{font-size:15px}.pro-opt span{font-size:13px;opacity:.75}
+.pro-opt em{position:absolute;top:-9px;right:10px;font-style:normal;font-size:11px;font-weight:600;padding:2px 8px;border-radius:99px;background:#BF5AF2;color:#fff}
+.pro-opt[aria-pressed=true]{border-color:#BF5AF2;background:rgba(191,90,242,.14)}
+.pro-note{margin:0;font-size:12.5px;line-height:1.55;opacity:.62}
+.pro-on{margin:0;font-size:16px;font-weight:600;line-height:1.5}.pro-on small{font-weight:400;opacity:.7}
+.trip{margin-top:18px;padding-top:14px;border-top:1px solid rgba(128,128,140,.25)}
+.trip h3{margin:0 0 10px;font:600 15px/1.3 var(--f-display)}
+.trip-l{display:flex;flex-wrap:wrap;gap:8px}
+.trip-l a{display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:99px;background:rgba(118,118,128,.18);color:inherit;text-decoration:none;font-size:14px}
+.trip-l a:hover{background:rgba(118,118,128,.3)}.trip-l a i{font-style:normal;opacity:.55}
+.trip p{margin:10px 0 0;font-size:11.5px;line-height:1.5;opacity:.55}
+
 </style>
 </head>
 <body>
@@ -1504,7 +1527,7 @@ body.cityopen .hp,body.catopen .hp{opacity:0;pointer-events:none}
 
 
 <script src="lib/supabase-2.117.2.js"></script>
-<script src="lib/docs.js?v=20261117"></script>
+<script src="lib/docs.js?v=20261123"></script>
 <script>
 (function(){
 "use strict";
@@ -2326,6 +2349,7 @@ function render(now){
   gl.disableVertexAttribArray(U.aPos);gl.disableVertexAttribArray(U.aUV);
   if(TL.prog){tileUpdate(now,vm,sx,sy);tileDraw(lightV);}
   }
+  if(S.snap){var snapF=S.snap;S.snap=null;try{snapF(glc);}catch(er){}}
   /* 地名 */
   updateLabels(VPm,eyeV,dist,zoomEff);
   updateHit(VPm,eyeV,dist,now);
@@ -6118,6 +6142,211 @@ window.addEventListener("keydown",function(e){
   var tg=e.target&&e.target.tagName;if(tg==="TEXTAREA")return;
   hpClose();e.stopImmediatePropagation();
 },true);
+
+/* ---------- 运营功能：ATLAS Pro 会员、旅行预订入口（联盟链接）、保存壁纸、错误上报与匿名统计 ----------
+   所有对外账号（Stripe、联盟、统计）都在 gen/biz.json 里配置；没填的功能自动不显示。 */
+var BIZ={"domain": "", "pro": {"monthly": "", "yearly": "", "portal": "", "price_m": "$3.99", "price_y": "$29.99"}, "aff": {"booking": "", "gyg": "", "klook": ""}, "cf": "", "log": true};
+(function(){
+  /* 预览：地址后加 ?debug&biz=demo 可以看到全部入口（链接是假的，只用于检查界面） */
+  if(/[?&]debug\b/.test(location.search)&&/[?&]biz=demo\b/.test(location.search)){
+    BIZ={pro:{monthly:"https://example.com/demo-monthly",yearly:"https://example.com/demo-yearly",portal:"https://example.com/demo-portal",price_m:"$3.99",price_y:"$29.99"},
+      aff:{booking:"demo",gyg:"demo",klook:"demo"},cf:"",log:true,domain:""};
+  }
+  BIZ.pro=BIZ.pro||{};BIZ.aff=BIZ.aff||{};
+})();
+Object.assign(I18N.zh,{
+  proName:"ATLAS Pro",proLead:"支持 ATLAS 继续做下去，同时解锁更多空间和功能。",
+  proRow:"ATLAS Pro",proRowOn:"ATLAS Pro · 已开通",proRowSub:"更多相册空间、无水印壁纸",
+  proPerks:["相册空间从 500 MB 提升到 5 GB","保存壁纸不带 ATLAS 水印","优先体验新功能"],
+  proFreeNote:"免费版的全部功能保持不变，所有城市照片对所有人免费开放。",
+  proMonthly:"按月",proYearly:"按年",proPerM:"/ 月",proPerY:"/ 年",proSave:"更划算",
+  proNeedLogin:"开通前请先登录，会员会绑定在你的账号上。",proLogin:"登录",
+  proBuy:"订阅",proManage:"管理订阅",proActive:"你已是 ATLAS Pro 会员",proUntil:function(d){return "有效期至 "+d;},
+  proPay:"支付由 Stripe 处理，我们不保存你的银行卡信息。可随时在“管理订阅”里取消。",
+  proNone:"会员暂未开放，敬请期待。",proIosNote:"请在网页版开通会员，账号通用。",
+  tripTitle:"规划行程",tripHotel:"住宿",tripTour:"一日游和门票",tripAct:"当地体验",
+  tripDisc:"这些是联盟链接：通过它们预订，我们可能获得佣金，你支付的价格不变。",
+  wallRow:"保存当前画面为壁纸",wallSub:"把正在看的地球或月球存成图片",wallDone:"已保存",wallFail:"保存失败，请稍后再试"
+});
+Object.assign(I18N.en,{
+  proName:"ATLAS Pro",proLead:"Support ATLAS and unlock more space and features.",
+  proRow:"ATLAS Pro",proRowOn:"ATLAS Pro · Active",proRowSub:"More album space, wallpapers without watermark",
+  proPerks:["Album space from 500 MB to 5 GB","Save wallpapers without the ATLAS watermark","Early access to new features"],
+  proFreeNote:"Everything in the free version stays the same, and all city photos remain free for everyone.",
+  proMonthly:"Monthly",proYearly:"Yearly",proPerM:"/ month",proPerY:"/ year",proSave:"Best value",
+  proNeedLogin:"Please sign in first. Pro is tied to your account.",proLogin:"Sign in",
+  proBuy:"Subscribe",proManage:"Manage subscription",proActive:"You are an ATLAS Pro member",proUntil:function(d){return "Active until "+d;},
+  proPay:"Payments are handled by Stripe; we never see your card details. Cancel any time under “Manage subscription”.",
+  proNone:"Membership isn’t open yet. Stay tuned.",proIosNote:"Please subscribe on the website; your account works everywhere.",
+  tripTitle:"Plan your trip",tripHotel:"Stays",tripTour:"Tours & tickets",tripAct:"Local experiences",
+  tripDisc:"These are affiliate links: if you book through them we may earn a commission, at no extra cost to you.",
+  wallRow:"Save this view as a wallpaper",wallSub:"Save the Earth or Moon you’re looking at as an image",wallDone:"Saved",wallFail:"Couldn’t save. Please try again."
+});
+
+/* ---- 运行环境 ---- */
+function bizNativeIOS(){try{return !!(window.Capacitor&&window.Capacitor.getPlatform&&window.Capacitor.getPlatform()==="ios");}catch(e){return false;}}
+function isPro(){
+  var m=C.me;if(!m||m.plan!=="pro")return false;
+  return !m.plan_until||new Date(m.plan_until).getTime()>Date.now();
+}
+function proOn(){return !!(BIZ.pro.monthly||BIZ.pro.yearly)&&!bizNativeIOS();}
+function tripOn(){return !!(BIZ.aff.booking||BIZ.aff.gyg||BIZ.aff.klook);}
+
+/* ---- 匿名统计与错误上报：只记事件名、页面、浏览器类型，不记 IP、账号和内容 ---- */
+var LOGN=0,LOGDEAD=false;
+function bizLog(kind,name,detail){
+  if(LOGDEAD||BIZ.log===false||!CFG.url||!CFG.key||LOGN>=30)return;
+  LOGN++;
+  try{
+    fetch(CFG.url+"/rest/v1/app_log",{method:"POST",keepalive:true,
+      headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json",Prefer:"return=minimal"},
+      body:JSON.stringify({kind:kind,name:String(name||"").slice(0,60),detail:String(detail||"").slice(0,400),
+        url:location.pathname+location.hash.slice(0,60),ua:(navigator.userAgent||"").slice(0,160),lang:LANG,v:(window.ATLAS_BUILD||"")})
+    }).then(function(r){if(r.status===404||r.status===401||r.status===403)LOGDEAD=true;}).catch(function(){});
+  }catch(e){}
+}
+window.addEventListener("error",function(e){
+  if(!e||!e.message||/ResizeObserver|Script error/i.test(e.message))return;
+  bizLog("error",e.message,(e.filename||"").split("/").pop()+":"+(e.lineno||0)+":"+(e.colno||0));
+});
+window.addEventListener("unhandledrejection",function(e){
+  var r=e&&e.reason;bizLog("error","promise",r&&(r.message||String(r)));
+});
+if(BIZ.cf){
+  var cfs=document.createElement("script");cfs.defer=true;cfs.src="https://static.cloudflareinsights.com/beacon.min.js";
+  cfs.setAttribute("data-cf-beacon",JSON.stringify({token:BIZ.cf}));document.head.appendChild(cfs);
+}
+
+/* ---- 会员状态：从 subscriptions 表读（表还没建时静默跳过） ---- */
+var _meChanged=meChanged;
+meChanged=function(){_meChanged();bizSub();};
+function bizSub(){
+  var m=C.me;if(!m||!m.id||!cOK()||BIZ._subOff||m._subDone)return;
+  m._subDone=1;
+  C.sb.from("subscriptions").select("plan,plan_until").eq("user_id",m.id).maybeSingle().then(function(r){
+    if(r.error){BIZ._subOff=1;return;}
+    if(r.data&&C.me===m){m.plan=r.data.plan;m.plan_until=r.data.plan_until;renderAcct();}
+  }).catch(function(){});
+}
+
+/* ---- 账户面板：Pro 入口、保存壁纸 ---- */
+var _renderAcct=renderAcct;
+renderAcct=function(){
+  _renderAcct();
+  var host=$("#acctMain");if(!host)return;
+  var h="";
+  if(proOn()||isPro()){
+    var on=isPro();
+    h+='<button type="button" class="mli" data-a="pro"><span class="ico" style="--k:#BF5AF2"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="m12 2.8 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 16.8l-5.4 2.9 1-6.1L3.2 9.3l6.1-.9z"/></svg></span><span>'+
+      '<b>'+tr(on?"proRowOn":"proRow")+'</b><small style="display:block;opacity:.6;font-size:12px">'+tr("proRowSub")+'</small></span>'+ICN.chev+'</button>';
+  }
+  h+='<button type="button" class="mli" data-a="wall"><span class="ico" style="--k:#30B0C7"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg></span><span>'+
+    '<b>'+tr("wallRow")+'</b><small style="display:block;opacity:.6;font-size:12px">'+tr("wallSub")+'</small></span></button>';
+  var d=document.createElement("div");d.className="mlist";d.style.marginTop="8px";d.innerHTML=h;host.appendChild(d);
+};
+acct.addEventListener("click",function(e){
+  var b=e.target.closest("[data-a=pro],[data-a=wall]");if(!b)return;
+  if(b.getAttribute("data-a")==="pro")setTimeout(proOpen,60);else wallSave();
+});
+
+/* ---- ATLAS Pro ---- */
+var PRO={plan:"yearly"};
+function proHTML(){
+  var P=BIZ.pro,on=isPro(),m=C.me;
+  var perks='<ul class="pro-perks">'+tr("proPerks").map(function(s){return '<li>'+esc(s)+'</li>';}).join("")+'</ul>';
+  var body="";
+  if(on){
+    var u=m.plan_until?tr("proUntil")(new Date(m.plan_until).toLocaleDateString(LANG==="en"?"en-US":"zh-CN")):"";
+    body='<p class="pro-on">'+tr("proActive")+(u?'<br><small>'+esc(u)+'</small>':"")+'</p>'+
+      (P.portal?'<a class="btn" target="_blank" rel="noopener" href="'+esc(P.portal)+'">'+tr("proManage")+'</a>':"");
+  }else if(!P.monthly&&!P.yearly){
+    body='<p class="pro-note">'+tr("proNone")+'</p>';
+  }else if(!m){
+    body='<p class="pro-note">'+tr("proNeedLogin")+'</p><button type="button" class="btn" data-pro="login">'+tr("proLogin")+'</button>';
+  }else{
+    var opts="";
+    if(P.yearly)opts+='<button type="button" class="pro-opt" data-pro-plan="yearly" aria-pressed="'+(PRO.plan==="yearly")+'"><b>'+tr("proYearly")+'</b><span>'+esc(P.price_y||"")+' '+tr("proPerY")+'</span>'+(P.monthly?'<em>'+tr("proSave")+'</em>':"")+'</button>';
+    if(P.monthly)opts+='<button type="button" class="pro-opt" data-pro-plan="monthly" aria-pressed="'+(PRO.plan==="monthly"||!P.yearly)+'"><b>'+tr("proMonthly")+'</b><span>'+esc(P.price_m||"")+' '+tr("proPerM")+'</span></button>';
+    body='<div class="pro-opts">'+opts+'</div><button type="button" class="btn" data-pro="buy">'+tr("proBuy")+'</button><p class="pro-note">'+tr("proPay")+'</p>';
+  }
+  return mx()+'<div class="pro"><h2>'+tr("proName")+'</h2><p class="pro-lead">'+tr("proLead")+'</p>'+perks+body+'<p class="pro-note">'+tr("proFreeNote")+'</p></div>';
+}
+function proOpen(){
+  if(bizNativeIOS()){toast(tr("proIosNote"),4000);return;}
+  if(!PRO.set){PRO.plan=BIZ.pro.yearly?"yearly":"monthly";PRO.set=1;}
+  mOpen("pro",proHTML(),{});bizLog("event","pro_view","");
+}
+function proCheckoutURL(){
+  var P=BIZ.pro,base=(PRO.plan==="yearly"&&P.yearly)?P.yearly:(P.monthly||P.yearly);
+  if(!base)return "";
+  var u=base+(base.indexOf("?")<0?"?":"&")+"client_reference_id="+encodeURIComponent(C.me.id);
+  if(C.session&&C.session.user&&C.session.user.email)u+="&prefilled_email="+encodeURIComponent(C.session.user.email);
+  return u;
+}
+mdl.addEventListener("click",function(e){
+  if(!mOn("pro"))return;
+  var p=e.target.closest("[data-pro-plan]");
+  if(p){PRO.plan=p.getAttribute("data-pro-plan");mcard.innerHTML=proHTML();return;}
+  var a=e.target.closest("[data-pro]");if(!a)return;
+  if(a.getAttribute("data-pro")==="login"){mClose(true);setTimeout(function(){authOpen(proOpen);},380);}
+  else if(a.getAttribute("data-pro")==="buy"&&C.me){var u=proCheckoutURL();if(u){bizLog("event","pro_checkout",PRO.plan);window.open(u,"_blank","noopener");}}
+});
+
+/* ---- 城市页：规划行程（联盟链接） ---- */
+var _cvSummary=cvSummary;
+cvSummary=function(){
+  _cvSummary();
+  try{bizTrip();}catch(e){}
+};
+function bizTrip(){
+  var host=$("#cvText");if(!host||!tripOn()||!CVC.id||CVC.own)return;
+  if(!host.querySelector(".cv-stat,.cv-lead"))return;
+  var old=host.querySelector(".trip");if(old)old.remove();
+  var p=place(CVC.id);if(!p)return;
+  var q=encodeURIComponent(p.en||p.zh),A=BIZ.aff,L=[];
+  if(A.booking)L.push(["tripHotel","https://www.booking.com/searchresults.html?ss="+q+"&aid="+encodeURIComponent(A.booking),"booking"]);
+  if(A.gyg)L.push(["tripTour","https://www.getyourguide.com/s/?q="+q+"&partner_id="+encodeURIComponent(A.gyg),"getyourguide"]);
+  if(A.klook)L.push(["tripAct","https://www.klook.com/search/result/?query="+q+"&aid="+encodeURIComponent(A.klook),"klook"]);
+  if(!L.length)return;
+  var d=document.createElement("div");d.className="trip";
+  d.innerHTML='<h3>'+tr("tripTitle")+'</h3><div class="trip-l">'+L.map(function(x){
+    return '<a href="'+esc(x[1])+'" target="_blank" rel="sponsored noopener noreferrer" data-aff="'+x[2]+'">'+tr(x[0])+'<i aria-hidden="true">↗</i></a>';
+  }).join("")+'</div><p>'+tr("tripDisc")+'</p>';
+  host.appendChild(d);
+}
+document.addEventListener("click",function(e){
+  var a=e.target.closest&&e.target.closest("[data-aff]");if(a)bizLog("event","aff_click",a.getAttribute("data-aff")+":"+(CVC&&CVC.id||""));
+});
+
+/* ---- 保存壁纸：把正在看的地球/月球存成图片，免费版右下角带 ATLAS 水印，Pro 无水印 ---- */
+function wallSave(){
+  if(!S.ready||!glc)return;
+  var pro=isPro(),moon=!!S.moon;
+  S.snap=function(cv){
+    var w=cv.width,h=cv.height,c=document.createElement("canvas");c.width=w;c.height=h;
+    var x=c.getContext("2d");x.drawImage(cv,0,0);
+    if(!pro){
+      var fs=Math.max(14,Math.round(Math.min(w,h)*0.022));
+      x.font="600 "+fs+"px -apple-system,BlinkMacSystemFont,'SF Pro Text',sans-serif";x.textAlign="right";x.textBaseline="bottom";
+      x.fillStyle="rgba(255,255,255,.62)";x.shadowColor="rgba(0,0,0,.5)";x.shadowBlur=fs*0.4;
+      var host=(BIZ.domain||location.host||"ATLAS").replace(/^https?:\/\//,"").replace(/\/$/,"");
+      x.fillText("ATLAS · "+host,w-fs*1.1,h-fs*0.9);
+    }
+    c.toBlob(function(b){
+      if(!b){toast(tr("wallFail"));return;}
+      var d=new Date(),nm="atlas-"+(moon?"moon":"earth")+"-"+d.getFullYear()+("0"+(d.getMonth()+1)).slice(-2)+("0"+d.getDate()).slice(-2)+".png";
+      var f=null;try{f=new File([b],nm,{type:"image/png"});}catch(er){}
+      if(touchUI&&f&&navigator.canShare&&navigator.canShare({files:[f]})){
+        navigator.share({files:[f]}).catch(function(){});
+      }else{
+        var u=URL.createObjectURL(b),a=document.createElement("a");a.href=u;a.download=nm;document.body.appendChild(a);a.click();
+        setTimeout(function(){a.remove();URL.revokeObjectURL(u);},4000);
+      }
+      toast(tr("wallDone"),2000);bizLog("event","wallpaper",moon?"moon":"earth");
+    },"image/png");
+  };
+  touch();
+}
 
 
 applyLang();
