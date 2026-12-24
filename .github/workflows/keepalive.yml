@@ -7,7 +7,9 @@ jobs:
   ping:
     runs-on: ubuntu-latest
     steps:
-      - name: Ping Supabase
+      - name: Query Supabase
         run: |
-          curl -fsS "https://mzttscrmrlxsppknmdvg.supabase.co/rest/v1/" \
-            -H "apikey: sb_publishable_Q8M9vUf37BwF98xSWlpKwQ_7Ok3PRCy"
+          KEY="sb_publishable_Q8M9vUf37BwF98xSWlpKwQ_7Ok3PRCy"
+          curl -sS -o /dev/null -w "HTTP %{http_code}\n" --fail-with-body \
+            "https://mzttscrmrlxsppknmdvg.supabase.co/rest/v1/profiles?select=id&limit=1" \
+            -H "apikey: $KEY" -H "Authorization: Bearer $KEY"
