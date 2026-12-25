@@ -137,7 +137,7 @@ html.iosgap,html.iosgap body{min-height:var(--fullh)}
   font:600 clamp(22px,2.1vw,30px)/1 "Helvetica Neue","Segoe UI","PingFang SC",Arial,sans-serif;
   letter-spacing:.42em;text-shadow:0 0 10px rgba(0,8,20,.75),0 1px 3px rgba(0,8,20,.8);
 }
-.tr{display:flex;align-items:center;gap:4px}
+.tr{display:flex;align-items:center;gap:4px;flex:none}
 .pill{
   display:inline-flex;align-items:center;gap:7px;
   min-height:40px;padding:8px 12px;border:0;border-radius:6px;background:none;
@@ -227,7 +227,7 @@ html[lang="en"] .lab.mn{letter-spacing:.02em}
 /* 窄屏手机：收紧顶栏间距，保证按钮不折行、不挤出屏幕 */
 @media (max-width:430px){.brand{letter-spacing:.3em}.tr{gap:0}.pill{padding:8px 7px}.search{margin-right:0}}
 @media (max-width:380px){.brand{letter-spacing:.24em;font-size:20px}}
-@media (max-width:420px){#catBtn span,#fpBtn span{display:none}#catBtn,#fpBtn{padding:8px 8px}}
+@media (max-width:480px){#catBtn span,#fpBtn span{display:none}#catBtn,#fpBtn{padding:8px 8px}}
 @media (max-width:340px){#dayBtn span{display:none}#dayBtn{padding:8px 8px}}
 @media (max-width:360px){html[lang="en"] #dayBtn span{display:none}html[lang="en"] #dayBtn{padding:8px 8px}}
 
